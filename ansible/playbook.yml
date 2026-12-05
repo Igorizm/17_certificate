@@ -33,7 +33,7 @@
   tasks:
     - name: Copy app files
       synchronize:
-        src: ../
+        src: "{{ playbook_dir }}/../"
         dest: /home/ubuntu/app
         rsync_opts:
           - "--exclude=.git"
