@@ -3,7 +3,7 @@ variable "yc_cloud_id" {
 }
 
 variable "yc_folder_id" {
-  default = "b1g3v4dboc1h93m2igld"
+  default = "b1g3v4dboc1h93m2lgld"
 }
 
 variable "yc_subnet_id" {
