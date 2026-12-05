@@ -1,0 +1,79 @@
+---
+- name: Install Docker
+  hosts: all
+  become: yes
+  tasks:
+    - name: Wait for SSH
+      wait_for_connection:
+        timeout: 180
+
+    - name: Install docker.io
+      apt:
+        name:
+          - docker.io
+        state: present
+        update_cache: yes
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add user to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
+
+- name: Build and push image
+  hosts: build
+  vars:
+    registry_url: "cr.yandex/crpq7bdb8onougnots0m/maven-web-app:latest"
+  tasks:
+    - name: Copy app files
+      synchronize:
+        src: ../
+        dest: /home/ubuntu/app
+        rsync_opts:
+          - "--exclude=.git"
+          - "--exclude=terraform/.terraform"
+
+    - name: Copy SA key
+      copy:
+        src: /var/lib/jenkins/key.json
+        dest: /home/ubuntu/key.json
+        mode: '0600'
+
+    - name: Login to registry
+      shell: cat /home/ubuntu/key.json | docker login --username json_key --password-stdin cr.yandex
+
+    - name: Build image
+      command: docker build -t {{ registry_url }} /home/ubuntu/app
+
+    - name: Push image
+      command: docker push {{ registry_url }}
+
+- name: Deploy to stage
+  hosts: stage
+  vars:
+    registry_url: "cr.yandex/crpq7bdb8onougnots0m/maven-web-app:latest"
+  tasks:
+    - name: Copy SA key
+      copy:
+        src: /var/lib/jenkins/key.json
+        dest: /home/ubuntu/key.json
+        mode: '0600'
+
+    - name: Login to registry
+      shell: cat /home/ubuntu/key.json | docker login --username json_key --password-stdin cr.yandex
+
+    - name: Remove old container
+      command: docker rm -f maven-app
+      ignore_errors: yes
+
+    - name: Pull image
+      command: docker pull {{ registry_url }}
+
+    - name: Run container
+      command: docker run -d --name maven-app -p 8080:8080 {{ registry_url }}

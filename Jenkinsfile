@@ -1,28 +1,37 @@
 pipeline {
     agent any
-    
-    tools{
-        maven 'Maven-3.9.9'
-    }
+
     stages {
-        stage('clone') {
+        stage('Checkout') {
             steps {
-              git 'https://github.com/ashokitschool/maven-web-app.git'
+                checkout scm
             }
         }
-        stage('build'){
-            steps{
-                 sh 'mvn clean package'
-            }
-        }
-        stage('docker image'){
+
+        stage('Terraform') {
             steps {
-                sh 'docker build -t ashokit/mavenwebapp .'
+                dir('terraform') {
+                    sh 'terraform init'
+                    sh 'terraform apply -auto-approve'
+                }
             }
         }
-        stage('k8s deploy'){
-            steps{
-               sh 'kubectl apply -f k8s-deploy.yml'
+
+        stage('Ansible') {
+            steps {
+                dir('ansible') {
+                    sh 'sleep 20'
+                    sh 'ansible-playbook -i hosts.ini playbook.yml'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            dir('terraform') {
+                echo 'Deploy complete. Stage URL:'
+                sh 'terraform output stage_url'
             }
         }
     }
