@@ -74,5 +74,5 @@ resource "local_file" "ansible_inventory" {
 }
 
 output "stage_url" {
-  value = "http://${yandex_compute_instance.vms["stage"].network_interface.0.nat_ip_address}:8080"
+  value = "http://${yandex_compute_instance.vms["stage"].network_interface.0.nat_ip_address}"
 }

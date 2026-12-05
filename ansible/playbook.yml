@@ -76,4 +76,4 @@
       command: docker pull {{ registry_url }}
 
     - name: Run container
-      command: docker run -d --name maven-app -p 8080:8080 {{ registry_url }}
+      command: docker run -d --name maven-app -p 80:8080 {{ registry_url }}
