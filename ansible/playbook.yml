@@ -28,6 +28,7 @@
 
 - name: Build and push image
   hosts: build
+  become: yes
   vars:
     registry_url: "cr.yandex/crpq7bdb8onougnots0m/maven-web-app:latest"
   tasks:
@@ -56,6 +57,7 @@
 
 - name: Deploy to stage
   hosts: stage
+  become: yes
   vars:
     registry_url: "cr.yandex/crpq7bdb8onougnots0m/maven-web-app:latest"
   tasks:
