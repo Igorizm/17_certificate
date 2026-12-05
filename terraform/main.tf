@@ -10,7 +10,6 @@ provider "yandex" {
   service_account_key_file = "/var/lib/jenkins/key.json"
   cloud_id                 = var.yc_cloud_id
   folder_id                = var.yc_folder_id
-  zone                     = "ru-central1-a"
 }
 
 data "yandex_compute_image" "ubuntu" {
@@ -22,6 +21,7 @@ resource "yandex_compute_instance" "vms" {
 
   name        = "diploma-${each.key}-vm"
   platform_id = "standard-v3"
+  zone        = each.key == "build" ? "ru-central1-e" : "ru-central1-a"
 
   resources {
     cores  = 2
@@ -40,7 +40,7 @@ resource "yandex_compute_instance" "vms" {
   }
 
   network_interface {
-    subnet_id = var.yc_subnet_id
+    subnet_id = each.key == "build" ? var.yc_subnet_id_e : var.yc_subnet_id_a
     nat       = true
   }
 
